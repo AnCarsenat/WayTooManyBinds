@@ -26,11 +26,14 @@ base {
 }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	// MaLiLib (the library behind MiniHUD, Litematica and Tweakeroo) is only on Modrinth.
+	maven {
+		name = "Modrinth"
+		url = "https://api.modrinth.com/maven"
+		content {
+			includeGroup "maven.modrinth"
+		}
+	}
 }
 
 dependencies {
@@ -40,10 +43,15 @@ dependencies {
 	if (isUnobfuscated) {
 		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 		implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+		// Optional: hotkeys of MaLiLib mods are listed when it is installed.
+		compileOnly "maven.modrinth:malilib:${project.malilib_version}"
+		localRuntime "maven.modrinth:malilib:${project.malilib_version}"
 	} else {
 		mappings loom.officialMojangMappings()
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+		modCompileOnly "maven.modrinth:malilib:${project.malilib_version}"
+		modLocalRuntime "maven.modrinth:malilib:${project.malilib_version}"
 	}
 }
 
@@ -86,6 +94,7 @@ modrinth {
 	loaders = ["fabric", "quilt"]
 	dependencies {
 		required.project "fabric-api"
+		optional.project "malilib"
 	}
 }
 

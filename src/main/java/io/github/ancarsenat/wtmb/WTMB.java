@@ -30,6 +30,7 @@ public class WTMB implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("wtmb");
 	static ArrayList<KeyMapping> toPress = new ArrayList<>();
 	static ArrayList<KeyMapping> toRelease = new ArrayList<>();
+	static ArrayList<Runnable> actions = new ArrayList<>();
 	/** The bind that opens the search screen; kept out of the search results. */
 	static KeyMapping searchScreenBind;
 
@@ -84,6 +85,17 @@ public class WTMB implements ClientModInitializer {
 			}
 			toRelease.clear();
 
+			// Actions run before presses so the vanilla binds they queue fire this tick.
+			ArrayList<Runnable> run = new ArrayList<>(actions);
+			actions.clear();
+			for (Runnable action : run) {
+				try {
+					action.run();
+				} catch (RuntimeException e) {
+					LOGGER.error("Bind action failed", e);
+				}
+			}
+
 			for (KeyMapping bind : toPress) {
 				bind.clickCount++;
 				bind.setDown(true);
@@ -107,6 +119,12 @@ public class WTMB implements ClientModInitializer {
 		return InputConstants.isKeyDown(code);
 		//?} else
 		/*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), code);*/
+	}
+
+	/** Runs {@code action} at the end of the current client tick. */
+	public static void queueAction(Runnable action)
+	{
+		actions.add(action);
 	}
 
 	public static void queuePress(KeyMapping bind)

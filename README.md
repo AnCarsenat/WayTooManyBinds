@@ -53,6 +53,20 @@ so `key.inventory` finds the same entry as `Open/Close Inventory`. Each word you
 type can match a different field, so `inventory movement` narrows to inventory
 binds in the Movement category.
 
+### MaLiLib mods
+
+When [MaLiLib](https://modrinth.com/mod/malilib) is installed, the search also
+lists the hotkeys of the mods built on it, such as MiniHUD, Litematica and
+Tweakeroo, including the ones that open their config menus. These hotkeys are
+not vanilla keybinds, so they never show up in the controls menu. They work
+even when no key is assigned. MaLiLib is optional; without it only vanilla
+keybinds are listed.
+
+Their category is drawn in blue. They run the hotkey's action directly rather
+than pressing a key, so a hotkey meant to be held (like zoom) only fires once.
+Type `malilib` to list only these, or combine it with other words:
+`malilib zoom`.
+
 Two toggles sit in the top-left corner of the screen:
 
 | Button | What it does |

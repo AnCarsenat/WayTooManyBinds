@@ -7,6 +7,9 @@ import java.util.Comparator;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import io.github.ancarsenat.wtmb.compat.MalilibBinds;
+import net.fabricmc.loader.api.FabricLoader;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 //? if >=26 {
@@ -169,12 +172,15 @@ public class SearchScreen extends Screen {
 
 			int nameColor = selected ? 0xffffff00 : (hovered ? 0xffdddd88 : 0xffdddddd);
 			int keyColor = selected ? 0xff666600 : (hovered ? 0xff666644 : 0xff666666);
+			// Entries from other input systems (MaLiLib) get a blue category so they stand out.
+			int categoryColor = !be.isExternal() ? nameColor
+					: (selected ? 0xff99ddff : (hovered ? 0xff88bbdd : 0xff77aadd));
 
 			int y = r.getY();
 			text.draw(be.name, r.getX(), y, nameColor);
 
 			int catWidth = font.width(be.categoryName);
-			text.draw(be.categoryName, r.getX() + r.getWidth() - catWidth, y, nameColor);
+			text.draw(be.categoryName, r.getX() + r.getWidth() - catWidth, y, categoryColor);
 
 			if (WTMB.Config.showBindIDs) {
 				text.draw(be.id, r.getX(), y + rowSize, keyColor);
@@ -270,17 +276,19 @@ public class SearchScreen extends Screen {
 		selectedIndex = 0;
 	}
 
-	KeyMapping getSelectedBind() {
+	BindingEntry getSelected() {
 		if (selectedIndex < 0 || selectedIndex >= matched.size())
 			return null;
-		return matched.get(selectedIndex).bind;
+		return matched.get(selectedIndex);
 	}
 
 	void onAccept() {
-		KeyMapping bind = getSelectedBind();
-		if (bind != null)
-			WTMB.queuePress(bind);
+		BindingEntry entry = getSelected();
+		// Close first: the action runs at the end of the tick, so a screen it opens
+		// (like a mod's config menu) is not closed again by this one.
 		onClose();
+		if (entry != null)
+			WTMB.queueAction(entry.action);
 	}
 
 	@Override
@@ -340,52 +348,20 @@ public class SearchScreen extends Screen {
 			String categoryId = "key.category." + e.getCategory().id().toLanguageKey();
 			String categoryName = Language.getInstance().getOrDefault(categoryId, categoryId);
 
-			list.add(new BindingEntry(e, e.getName(), name, categoryId, categoryName));
+			list.add(new BindingEntry(() -> WTMB.queuePress(e), e.getName(), name, categoryId, categoryName));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("malilib")) {
+			try {
+				MalilibBinds.addEntries(list);
+			} catch (LinkageError | RuntimeException err) {
+				// A MaLiLib release with a different API must not break the vanilla list.
+				WTMB.LOGGER.warn("Could not list MaLiLib hotkeys", err);
+			}
 		}
 
 		list.sort(Comparator.comparing(BindingEntry::getName, String.CASE_INSENSITIVE_ORDER));
 
 		return list;
-	}
-
-	static class BindingEntry {
-		public final KeyMapping bind;
-
-		public final String id;
-		public final String name;
-
-		public final String categoryId;
-		public final String categoryName;
-
-		/** Every searchable field, lower-cased once instead of on every keystroke. */
-		private final String haystack;
-
-		BindingEntry(KeyMapping bind, String id, String name, String categoryId, String categoryName) {
-			this.bind = bind;
-
-			this.id = id;
-			this.name = name;
-
-			this.categoryId = categoryId;
-			this.categoryName = categoryName;
-
-			this.haystack = String.join("\n", name, id, categoryName, categoryId).toLowerCase(Locale.ROOT);
-		}
-
-		public String getName() {
-			return name;
-		}
-
-		/**
-		 * Every term has to appear somewhere in the name, id, category name or category id,
-		 * so "inventory movement" finds a bind named "Inventory" in the Movement category.
-		 */
-		boolean matches(String[] terms) {
-			for (String term : terms) {
-				if (!haystack.contains(term))
-					return false;
-			}
-			return true;
-		}
 	}
 }
