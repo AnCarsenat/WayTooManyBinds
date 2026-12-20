@@ -127,13 +127,20 @@ public class SearchScreen extends Screen {
 		void draw(String text, int x, int y, int color);
 	}
 
-	//? if >=26 {
+	// 26.4 dropped the mouse and delta parameters; the extractor carries the mouse position.
+	//? if >=26.4 {
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		super.extractRenderState(context);
+		renderEntries((s, x, y, color) -> context.text(font, s, x, y, color), context.mouseX(), context.mouseY());
+	}
+	//?} else if >=26 {
+	/*@Override
 	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(context, mouseX, mouseY, delta);
 		renderEntries((s, x, y, color) -> context.text(font, s, x, y, color), mouseX, mouseY);
 	}
-	//?} else {
+	*///?} else {
 	/*@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
 		super.render(context, mouseX, mouseY, delta);

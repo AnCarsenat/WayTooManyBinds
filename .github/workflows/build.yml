@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every Minecraft version Stonecutter targets. Keep in sync with settings.gradle.
-        minecraft: ["1.21.11", "26.1", "26.2", "26.3"]
+        minecraft: ["1.21.11", "26.1", "26.2", "26.3", "26.4"]
     runs-on: ubuntu-latest
     steps:
       - name: checkout repository

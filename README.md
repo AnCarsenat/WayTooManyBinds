@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Minecraft 1.21.11, 26.1.x, 26.2 and 26.3" src="https://img.shields.io/badge/Minecraft-1.21.11%20%7C%2026.1.x%20%7C%2026.2%20%7C%2026.3-5B8731?style=flat-square">
+  <img alt="Minecraft 1.21.11, 26.1.x, 26.2, 26.3 and 26.4.x" src="https://img.shields.io/badge/Minecraft-1.21.11%20%7C%2026.1.x%20%7C%2026.2%20%7C%2026.3%20%7C%2026.4.x-5B8731?style=flat-square">
   <img alt="Fabric" src="https://img.shields.io/badge/Mod%20loader-Fabric-C1A87D?style=flat-square">
   <img alt="Client only" src="https://img.shields.io/badge/Environment-Client%20only-4A6C9B?style=flat-square">
   <img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-6E5494?style=flat-square">
@@ -76,6 +76,7 @@ written as it is here.
 
 | Minecraft | Java | Notes |
 | --- | --- | --- |
+| 26.4 – 26.4.1 | 25 | Screens render without mouse and delta parameters; the mouse position comes from the extractor. One jar covers both patches |
 | 26.3 | 25 | Input runs on SDL instead of GLFW; key codes come from `InputConstants` |
 | 26.2 | 25 | Screens are opened through `Minecraft.gui` instead of `Minecraft` |
 | 26.1 – 26.1.2 | 25 | Minecraft ships unobfuscated, so Loom does not remap the mod. One jar covers every 26.1 patch |
@@ -92,7 +93,7 @@ selected with `//?` comments, and each target has its own properties in
 
 ```sh
 ./gradlew buildAll          # build every supported version
-./gradlew ":26.3:build"     # build a single version
+./gradlew ":26.4:build"     # build a single version
 ```
 
 Each version writes its jar to `versions/<version>/build/libs/`. There is no jar
