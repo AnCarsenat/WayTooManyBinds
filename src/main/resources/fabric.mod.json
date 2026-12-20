@@ -27,7 +27,7 @@
 	"accessWidener": "wtmb.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.19.3",
-		"minecraft": "~${minecraft_version}",
+		"minecraft": "${minecraft_dependency}",
 		"java": ">=${java_version}",
 		"fabric-api": "*"
 	},

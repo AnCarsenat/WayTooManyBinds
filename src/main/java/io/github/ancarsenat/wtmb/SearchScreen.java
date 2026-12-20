@@ -277,7 +277,7 @@ public class SearchScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		//? if >=26 {
+		//? if >=26.2 {
 		minecraft.gui.setScreen(null);
 		//?} else
 		/*minecraft.setScreen(null);*/

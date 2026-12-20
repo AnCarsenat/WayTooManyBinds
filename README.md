@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Minecraft 1.21.11, 26.2 and 26.3" src="https://img.shields.io/badge/Minecraft-1.21.11%20%7C%2026.2%20%7C%2026.3-5B8731?style=flat-square">
+  <img alt="Minecraft 1.21.11, 26.1.x, 26.2 and 26.3" src="https://img.shields.io/badge/Minecraft-1.21.11%20%7C%2026.1.x%20%7C%2026.2%20%7C%2026.3-5B8731?style=flat-square">
   <img alt="Fabric" src="https://img.shields.io/badge/Mod%20loader-Fabric-C1A87D?style=flat-square">
   <img alt="Client only" src="https://img.shields.io/badge/Environment-Client%20only-4A6C9B?style=flat-square">
   <img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-6E5494?style=flat-square">
@@ -77,7 +77,8 @@ written as it is here.
 | Minecraft | Java | Notes |
 | --- | --- | --- |
 | 26.3 | 25 | Input runs on SDL instead of GLFW; key codes come from `InputConstants` |
-| 26.2 | 25 | Minecraft ships unobfuscated, so Loom does not remap the mod |
+| 26.2 | 25 | Screens are opened through `Minecraft.gui` instead of `Minecraft` |
+| 26.1 – 26.1.2 | 25 | Minecraft ships unobfuscated, so Loom does not remap the mod. One jar covers every 26.1 patch |
 | 1.21.11 | 21 | Built against Mojang mappings and remapped to intermediary |
 
 Client-side only, so nothing is needed on the server. Requires Fabric API.

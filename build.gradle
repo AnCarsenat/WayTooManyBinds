@@ -10,6 +10,11 @@ plugins {
 def mcVersion = project.minecraft_version
 def isUnobfuscated = stonecutter.eval(mcVersion, ">=26")
 def javaVersion = JavaVersion.toVersion(project.java_version)
+// A version folder can cover several patch releases (26.1 builds for 26.1.x).
+// Both default to the single version it compiles against. Jars and Modrinth
+// versions are named after the folder (project.name), not the patch compiled against.
+def mcDependency = project.findProperty("minecraft_dependency") ?: "~${mcVersion}"
+def gameVersionList = (project.findProperty("game_versions") ?: mcVersion).split(",").collect { it.trim() }
 
 apply plugin: isUnobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
 
@@ -17,7 +22,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-	archivesName = project.archives_base_name + "-" + mcVersion
+	archivesName = project.archives_base_name + "-" + project.name
 }
 
 repositories {
@@ -58,12 +63,12 @@ sourceSets.main.resources.srcDir accessWidenerDir
 processResources {
 	def modVersion = project.version
 	inputs.property "version", modVersion
-	inputs.property "minecraft_version", mcVersion
+	inputs.property "minecraft_dependency", mcDependency
 	inputs.property "java_version", project.java_version
 
 	filesMatching("fabric.mod.json") {
 		expand "version": modVersion,
-				"minecraft_version": mcVersion,
+				"minecraft_dependency": mcDependency,
 				"java_version": project.java_version
 	}
 }
@@ -71,13 +76,13 @@ processResources {
 modrinth {
 	token = System.getenv("MODRINTH_TOKEN")
 	projectId = "waytoomanybinds"
-	versionNumber = project.mod_version + "-" + mcVersion
+	versionNumber = project.mod_version + "-" + project.name
 	versionType = "release"
 	// The project page shows the README verbatim, so image paths in it have to be
 	// absolute -- Modrinth has no repository to resolve them against.
 	syncBodyFrom = rootProject.file("README.md").text
 	uploadFile = isUnobfuscated ? tasks.named("jar") : tasks.named("remapJar")
-	gameVersions = [mcVersion]
+	gameVersions = gameVersionList
 	loaders = ["fabric", "quilt"]
 	dependencies {
 		required.project "fabric-api"

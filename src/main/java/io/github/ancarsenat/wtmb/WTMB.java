@@ -51,7 +51,7 @@ public class WTMB implements ClientModInitializer {
 			if (searchScreenBind.consumeClick()) {
 				SearchScreen s = new SearchScreen();
 				// setScreenAndShow() renders an out-of-band frame, which shows up as a flash.
-				//? if >=26 {
+				//? if >=26.2 {
 				client.gui.setScreen(s);
 				//?} else
 				/*client.setScreen(s);*/
