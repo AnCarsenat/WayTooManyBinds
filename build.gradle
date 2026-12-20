@@ -4,7 +4,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 	id 'maven-publish'
-	id "com.modrinth.minotaur" version "2.+"
+	id "com.modrinth.minotaur" version "2.10.0"
 }
 
 def mcVersion = project.minecraft_version
