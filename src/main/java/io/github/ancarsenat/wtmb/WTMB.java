@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 /*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;*/
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping.Category;
 import net.minecraft.resources.Identifier;
 
@@ -29,6 +30,8 @@ public class WTMB implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("wtmb");
 	static ArrayList<KeyMapping> toPress = new ArrayList<>();
 	static ArrayList<KeyMapping> toRelease = new ArrayList<>();
+	/** The bind that opens the search screen; kept out of the search results. */
+	static KeyMapping searchScreenBind;
 
 	@Override
 	public void onInitializeClient() {
@@ -39,7 +42,7 @@ public class WTMB implements ClientModInitializer {
 		// version, so it sidesteps the 26.3 rename of InputConstants.Type.KEYSYM to KEYBOARD.
 		// Key codes come from InputConstants rather than GLFW: 26.3 replaced GLFW with SDL,
 		// and InputConstants carries the right value for each version.
-		KeyMapping searchScreenBind = new KeyMapping(
+		searchScreenBind = new KeyMapping(
 				"key.wtmb.search",
 				InputConstants.KEY_RETURN,
 				category);
@@ -74,7 +77,10 @@ public class WTMB implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			for (KeyMapping bind : toRelease) {
-				bind.setDown(false);
+				// Leave a bind down if the player is holding its key, otherwise a
+				// simulated press cuts off e.g. walking forward.
+				if (!isPhysicallyHeld(bind))
+					bind.setDown(false);
 			}
 			toRelease.clear();
 
@@ -87,6 +93,20 @@ public class WTMB implements ClientModInitializer {
 			}
 			toPress.clear();
 		});
+	}
+
+	/**
+	 * Whether the keyboard key a bind is set to is held right now. Mouse buttons are
+	 * reported as not held: vanilla offers no per-button query for them.
+	 */
+	static boolean isPhysicallyHeld(KeyMapping bind) {
+		if (bind.isUnbound() || bind.key.getType() == InputConstants.Type.MOUSE)
+			return false;
+		int code = bind.key.getValue();
+		//? if >=26.3 {
+		return InputConstants.isKeyDown(code);
+		//?} else
+		/*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), code);*/
 	}
 
 	public static void queuePress(KeyMapping bind)

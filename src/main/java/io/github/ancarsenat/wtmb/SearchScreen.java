@@ -7,6 +7,7 @@ import java.util.Comparator;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 //? if >=26 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -31,7 +32,7 @@ public class SearchScreen extends Screen {
 	int selectedIndex = 0;
 
 	public SearchScreen() {
-		super(Component.translatable("searchScreen.title"));
+		super(Component.translatable("wtmb.searchScreen.title"));
 		binds = getEntries();
 	}
 
@@ -41,12 +42,12 @@ public class SearchScreen extends Screen {
 			int buttonSize = 16;
 			int y = 0;
 
-			idSettingButton = Button.builder(Component.literal("ID"), this::onIdSetting)
+			idSettingButton = Button.builder(idSettingLabel(), this::onIdSetting)
 					.bounds(0, y, buttonSize, buttonSize).build();
 			addRenderableWidget(idSettingButton);
 			y += buttonSize;
 
-			underflowSettingButton = Button.builder(Component.literal("↑"), this::onUnderflowSetting)
+			underflowSettingButton = Button.builder(underflowSettingLabel(), this::onUnderflowSetting)
 					.bounds(0, y, buttonSize, buttonSize).build();
 			addRenderableWidget(underflowSettingButton);
 			y += buttonSize;
@@ -283,14 +284,29 @@ public class SearchScreen extends Screen {
 		/*minecraft.setScreen(null);*/
 	}
 
+	/** Toggle buttons are white when their setting is on and dark grey when it is off. */
+	static Component toggleLabel(String text, boolean on) {
+		return Component.literal(text).withStyle(on ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY);
+	}
+
+	static Component idSettingLabel() {
+		return toggleLabel("ID", WTMB.Config.showBindIDs);
+	}
+
+	static Component underflowSettingLabel() {
+		return toggleLabel("↑", WTMB.Config.drawUndeflowSuggestions);
+	}
+
 	void onIdSetting(Button b) {
 		WTMB.Config.showBindIDs = !WTMB.Config.showBindIDs;
 		WTMB.Config.saveConfig();
+		b.setMessage(idSettingLabel());
 	}
 
 	void onUnderflowSetting(Button b) {
 		WTMB.Config.drawUndeflowSuggestions = !WTMB.Config.drawUndeflowSuggestions;
 		WTMB.Config.saveConfig();
+		b.setMessage(underflowSettingLabel());
 	}
 
 	List<BindingEntry> match(String query) {
@@ -309,6 +325,10 @@ public class SearchScreen extends Screen {
 		ArrayList<BindingEntry> list = new ArrayList<>();
 
 		for (KeyMapping e : KeyMapping.ALL.values()) {
+			// Pressing the search bind from the search screen would only reopen it.
+			if (e == WTMB.searchScreenBind)
+				continue;
+
 			String name = Language.getInstance().getOrDefault(e.getName(), e.getName());
 			String categoryId = "key.category." + e.getCategory().id().toLanguageKey();
 			String categoryName = Language.getInstance().getOrDefault(categoryId, categoryId);
